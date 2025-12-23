@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neumorphic Calculator</title>
+    <style>
+        :root {
+            --bg: #212121;
+            --dark-shadow: #191919;
+            --light-shadow: #292929;
+            --text-color: #f1f1f1;
+            --secondary-text: #a1a1a1;
+            --accent-color: #007bff;
+        }
+
+       
+        body.light-mode {
+            --bg: #f1f1f1;
+            --dark-shadow: #dcdcdc;
+            --light-shadow: #ffffff;
+            --text-color: #212121;
+            --secondary-text: #6c757d;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            position: relative;
+            transition: background-color 0.5s ease; 
+        }
+
+        .calculator {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            grid-template-rows: minmax(120px, auto) repeat(5, 75px); 
+            gap: 15px;
+            padding: 25px;
+            border-radius: 40px;
+            background-color: var(--bg);
+            box-shadow: 10px 10px 30px var(--dark-shadow),
+                        -10px -10px 30px var(--light-shadow);
+            transition: background-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            outline: none;
+            border-radius: 20px;
+            background-color: var(--bg);
+            color: var(--text-color);
+            font-size: 24px;
+            box-shadow: 5px 5px 15px var(--dark-shadow),
+                        -5px -5px 15px var(--light-shadow);
+            transition: all 0.2s ease, transform 0.1s ease; 
+        }
+
+        button:hover {
+            box-shadow: 3px 3px 10px var(--dark-shadow),
+                        -3px -3px 10px var(--light-shadow);
+        }
+
+        button:active {
+            transform: scale(0.95); 
+            box-shadow: inset 3px 3px 10px var(--dark-shadow),
+                        inset -3px -3px 10px var(--light-shadow);
+        }
+
+        
+        body.light-mode button {
+            box-shadow: 6px 6px 12px var(--dark-shadow), 
+                        -6px -6px 12px var(--light-shadow);
+        }
+
+        body.light-mode button:hover {
+            box-shadow: 3px 3px 6px var(--dark-shadow), 
+                        -3px -3px 6px var(--light-shadow);
+        }
+
+        body.light-mode button:active {
+            box-shadow: inset 3px 3px 6px var(--dark-shadow), 
+                        inset -3px -3px 6px var(--light-shadow);
+        }
+
+       
+        .operator-btn {
+            color: var(--accent-color);
+        }
+
+    
+        [data-equals] {
+            box-shadow: 5px 5px 15px #0056b3, -5px -5px 15px #009fff;
+        }
+
+        [data-equals]:hover {
+            box-shadow: 3px 3px 10px #0056b3, -3px -3px 10px #009fff;
+        }
+
+        [data-equals]:active {
+             box-shadow: inset 3px 3px 10px #0056b3, inset -3px -3px 10px #009fff;
+        }
+
+     
+        body.light-mode [data-equals] {
+            color: white; 
+            background-color: var(--accent-color);
+            box-shadow: 6px 6px 12px #9dd4ff, -6px -6px 12px #0056b3;
+        }
+
+        body.light-mode [data-equals]:hover {
+            box-shadow: 3px 3px 6px #9dd4ff, -3px -3px 6px #0056b3;
+        }
+
+        body.light-mode [data-equals]:active {
+             box-shadow: inset 3px 3px 6px #0056b3, inset -3px -3px 6px #9dd4ff;
+        }
+        
+
+        .span-col-2 {
+            grid-column: span 2;
+        }
+       
+        .span-row-2 {
+            grid-row: span 2;
+        }
+
+        .display {
+            grid-column: 1 / -1;
+            background-color: var(--dark-shadow); 
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 15px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            word-break: break-all;
+            box-shadow: inset 3px 3px 10px var(--dark-shadow),
+                        inset -3px -3px 10px var(--light-shadow);
+            transition: background-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        body.light-mode .display {
+            background-color: var(--dark-shadow);
+        }
+
+        .display .previous-operand {
+            color: var(--secondary-text);
+            font-size: 1.5rem;
+        }
+
+        .display .current-operand {
+            color: var(--text-color);
+            font-size: 3rem;
+        }
+        
+        #theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <button id="theme-toggle" aria-label="Toggle theme">☀️</button>
+
+    <div class="calculator">
+        <div class="display">
+            <div class="previous-operand" data-previous-operand></div>
+            <div class="current-operand" data-current-operand>0</div>
+        </div>
+        
+        <button data-clear class="span-col-2 operator-btn">C</button>
+        <button data-operation class="operator-btn">%</button>
+        <button data-operation class="operator-btn">×</button>
+
+        <button data-number>7</button>
+        <button data-number>8</button>
+        <button data-number>9</button>
+        <button data-operation class="operator-btn">−</button>
+
+        <button data-number>4</button>
+        <button data-number>5</button>
+        <button data-number>6</button>
+        <button data-operation class="operator-btn">+</button>
+
+        <button data-number>1</button>
+        <button data-number>2</button>
+        <button data-number>3</button>
+        <button data-equals class="span-row-2 operator-btn">=</button> 
+
+        <button data-number class="span-col-2">0</button>
+        <button data-number>.</button>
+    </div>
+    <script>
+       
+const btn = document.getElementById('theme-toggle');
+btn.onclick = () => {
+    document.body.classList.toggle('light-mode');
+    btn.innerText = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+};
+
+
+let current = '0';
+let prev = '';
+let op = undefined;
+
+const displayCurr = document.querySelector('[data-current-operand]');
+const displayPrev = document.querySelector('[data-previous-operand]');
+
+function updateScreen() {
+    displayCurr.innerText = current;
+    displayPrev.innerText = op ? `${prev} ${op}` : '';
+}
+
+document.querySelectorAll('[data-number]').forEach(el => {
+    el.onclick = () => {
+        const num = el.innerText;
+        if (num === '.' && current.includes('.')) return;
+        
+      
+        current = current === '0' ? num : current + num;
+        updateScreen();
+    };
+});
+
+
+document.querySelectorAll('[data-operation]').forEach(el => {
+    el.onclick = () => {
+        if (current === '') {
+            op = el.innerText; 
+            updateScreen();
+            return;
+        }
+        if (prev !== '') calculate();
+        
+        op = el.innerText;
+        prev = current;
+        current = '';
+        updateScreen();
+    };
+});
+
+function calculate() {
+    let result;
+    const a = parseFloat(prev);
+    const b = parseFloat(current);
+    if (isNaN(a) || isNaN(b)) return;
+
+    if (op === '+') result = a + b;
+    else if (op === '−') result = a - b;
+    else if (op === '×') result = a * b;
+    else if (op === '%') result = a % b;
+    else return;
+
+    current = result.toString();
+    op = undefined;
+    prev = '';
+}
+
+document.querySelector('[data-equals]').onclick = () => {
+    calculate();
+    updateScreen();
+};
+
+document.querySelector('[data-clear]').onclick = () => {
+    current = '0';
+    prev = '';
+    op = undefined;
+    updateScreen();
+};
+updateScreen();
+
+function formatWithCommas(numStr) {
+    if (numStr === '') return '';
+    const parts = numStr.split('.'); 
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); 
+    return parts.join('.'); 
+}
+
+function updateScreen() {
+    displayCurr.innerText = formatWithCommas(current);
+    displayPrev.innerText = op ? `${formatWithCommas(prev)} ${op}` : '';
+}
+
+    </script>
+</body>
+</html>
